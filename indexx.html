@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Image → PDF · ✿ deluxe edition ✿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Caveat:wght@500;700&family=Pacifico&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#fff7f3;
+    --bg-2:#ffeee6;
+    --cream:#fffaf6;
+    --pink:#ffc6d3;
+    --pink-2:#ff9bb3;
+    --pink-deep:#ff7a9c;
+    --pink-bright:#ff5286;
+    --peach:#ffd4b8;
+    --yellow:#ffe89c;
+    --mint:#c6f0d8;
+    --lavender:#e0d4ff;
+    --lavender-2:#c4b0ff;
+    --sky:#cfe7ff;
+    --gold:#ffc97a;
+    --ink:#4a3a3a;
+    --ink-soft:#8b7575;
+    --ink-faint:#c2a8a8;
+    --line:#ffe0d4;
+    --rainbow: linear-gradient(135deg,#ffb5d8 0%,#ffd5a5 25%,#fff3a0 50%,#bff5d3 75%,#c4b0ff 100%);
+    --rainbow-2: linear-gradient(90deg,#ff7a9c 0%,#ffa978 25%,#ffd866 50%,#7ee0a8 75%,#9d80ff 100%);
+    --shadow: 0 8px 0 rgba(255,154,176,.18), 0 18px 36px -16px rgba(255,122,156,.22);
+    --shadow-soft: 0 4px 0 rgba(255,154,176,.12), 0 10px 20px -10px rgba(255,122,156,.18);
+    --shadow-deluxe: 0 10px 0 rgba(255,154,176,.22), 0 22px 50px -16px rgba(255,122,156,.4);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0; padding:0; min-height:100%;}
+  body{
+    font-family:'Quicksand',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    position:relative;
+    font-weight:500;
+    overflow-x:hidden;
+  }
+
+  /* Animated rainbow gradient background */
+  .bg-mesh{
+    position:fixed; inset:-10%; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,182,213,.5), transparent 40%),
+      radial-gradient(circle at 80% 10%, rgba(196,176,255,.45), transparent 45%),
+      radial-gradient(circle at 70% 70%, rgba(255,213,165,.4), transparent 40%),
+      radial-gradient(circle at 30% 80%, rgba(127,224,168,.3), transparent 45%),
+      radial-gradient(circle at 90% 50%, rgba(255,201,122,.3), transparent 40%);
+    filter:blur(20px);
+    animation: meshMove 20s ease-in-out infinite;
+  }
+  @keyframes meshMove{
+    0%,100%{ transform:translate(0,0) scale(1);}
+    33%    { transform:translate(-3%, 2%) scale(1.06);}
+    66%    { transform:translate(3%, -2%) scale(.97);}
+  }
+
+  /* Stars / sparkles layer */
+  .star-layer{
+    position:fixed; inset:0; pointer-events:none; z-index:1;
+    overflow:hidden;
+  }
+  .star{
+    position:absolute;
+    font-size:14px;
+    animation: sparkle var(--d, 3s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+    opacity:.85;
+  }
+  @keyframes sparkle{
+    0%,100%{ transform:scale(.5) rotate(0deg); opacity:0;}
+    50%    { transform:scale(1.1) rotate(180deg); opacity:1;}
+  }
+
+  /* Floating chunks */
+  .floaty{
+    position:fixed; pointer-events:none; z-index:1;
+    font-size:34px;
+    animation: float 7s ease-in-out infinite;
+    filter: drop-shadow(0 6px 8px rgba(255,122,156,.3));
+  }
+  .floaty.f1{ top:8%; left:5%; animation-delay:0s;}
+  .floaty.f2{ top:25%; right:6%; animation-delay:1.5s; font-size:30px;}
+  .floaty.f3{ bottom:15%; left:7%; animation-delay:3s; font-size:38px;}
+  .floaty.f4{ top:55%; right:4%; animation-delay:.7s;}
+  .floaty.f5{ top:45%; left:3%; animation-delay:2.2s; font-size:26px;}
+  .floaty.f6{ bottom:8%; right:9%; animation-delay:4s; font-size:28px;}
+  .floaty.f7{ top:75%; left:14%; animation-delay:1s; font-size:24px;}
+  .floaty.f8{ top:18%; left:48%; animation-delay:2.8s; font-size:20px; opacity:.6;}
+  @keyframes float{
+    0%,100%{ transform:translateY(0) rotate(0deg);}
+    25%    { transform:translateY(-12px) rotate(5deg);}
+    50%    { transform:translateY(-20px) rotate(-3deg);}
+    75%    { transform:translateY(-8px) rotate(7deg);}
+  }
+
+  /* Confetti */
+  .confetti{
+    position:fixed; top:-20px; width:8px; height:14px;
+    pointer-events:none; z-index:9998;
+    border-radius:2px;
+    animation: confetti-fall var(--d) linear forwards;
+  }
+  @keyframes confetti-fall{
+    0%   { transform:translateY(0) rotate(0deg); opacity:1;}
+    100% { transform:translateY(110vh) rotate(720deg); opacity:.4;}
+  }
+
+  .wrap{
+    position:relative; z-index:2;
+    max-width:920px; margin:0 auto; padding:50px 22px 80px;
+  }
+
+  /* HERO HEADER */
+  header{
+    text-align:center; margin-bottom:40px;
+    position:relative;
+  }
+  .crown-line{
+    display:flex; justify-content:center; gap:8px;
+    margin-bottom:14px; font-size:22px;
+    animation: jiggle 2.4s ease-in-out infinite;
+  }
+  @keyframes jiggle{
+    0%,100%{ transform:rotate(-2deg);}
+    50%    { transform:rotate(2deg);}
+  }
+
+  .icon-wrap{
+    display:inline-block; position:relative; margin-bottom:18px;
+  }
+  .icon-blob{
+    width:96px; height:96px;
+    background: var(--rainbow);
+    background-size:200% 200%;
+    animation: gradShift 6s ease-in-out infinite, bob 4s ease-in-out infinite;
+    border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:46px;
+    box-shadow:
+      0 0 40px rgba(255,154,176,.5),
+      0 12px 0 var(--pink-2),
+      0 24px 50px -10px rgba(255,122,156,.5);
+    position:relative;
+  }
+  .icon-blob::before{
+    content:""; position:absolute; inset:-10px;
+    border-radius:inherit;
+    background: var(--rainbow);
+    background-size:200% 200%;
+    animation: gradShift 6s ease-in-out infinite reverse;
+    opacity:.4; filter:blur(20px);
+    z-index:-1;
+  }
+  @keyframes gradShift{
+    0%,100%{ background-position:0% 50%;}
+    50%    { background-position:100% 50%;}
+  }
+  @keyframes bob{
+    0%,100%{ transform:translateY(0) rotate(-3deg);}
+    50%    { transform:translateY(-8px) rotate(3deg);}
+  }
+  .icon-wrap .sparkle{
+    position:absolute;
+    animation: twinkle 1.8s ease-in-out infinite;
+    filter: drop-shadow(0 2px 4px rgba(255,201,122,.6));
+  }
+  .icon-wrap .sparkle.s1{ top:-14px; right:-18px; font-size:24px;}
+  .icon-wrap .sparkle.s2{ bottom:-4px; left:-22px; font-size:18px; animation-delay:.6s;}
+  .icon-wrap .sparkle.s3{ top:30%; left:-30px; font-size:14px; animation-delay:1.2s;}
+  .icon-wrap .sparkle.s4{ top:10%; right:-30px; font-size:16px; animation-delay:.3s;}
+  @keyframes twinkle{
+    0%,100%{ transform:scale(1) rotate(0); opacity:1;}
+    50%    { transform:scale(.5) rotate(20deg); opacity:.3;}
+  }
+
+  h1{
+    font-family:'Pacifico',cursive;
+    font-size:78px; font-weight:400;
+    margin:0 0 8px; line-height:1;
+    background: var(--rainbow-2);
+    background-size:200% 200%;
+    -webkit-background-clip:text; background-clip:text;
+    color:transparent;
+    animation: gradShift 5s ease-in-out infinite;
+    text-shadow: 0 6px 0 rgba(255,154,176,.15);
+    filter: drop-shadow(0 8px 20px rgba(255,154,176,.3));
+  }
+  h1 .arrow{
+    display:inline-block;
+    transform:translateY(-8px);
+    animation: arrowDance 1.5s ease-in-out infinite;
+  }
+  @keyframes arrowDance{
+    0%,100%{ transform:translateY(-8px) rotate(0deg);}
+    50%    { transform:translateY(-14px) rotate(10deg);}
+  }
+  .tagline{
+    font-family:'Caveat',cursive; font-size:26px; font-weight:500;
+    color:var(--ink); margin:6px 0 4px;
+  }
+  .tagline .heart{
+    color:var(--pink-bright); animation: beat 1.4s ease-in-out infinite;
+    display:inline-block;
+  }
+  .sub{
+    color:var(--ink-soft); font-size:14px; font-weight:600;
+    letter-spacing:.4px;
+  }
+
+  .pills{
+    display:flex; gap:10px; justify-content:center; margin-top:20px;
+    flex-wrap:wrap;
+  }
+  .pill{
+    padding:7px 16px; border-radius:30px;
+    background:var(--cream);
+    border:2px solid var(--line);
+    font-size:11px; color:var(--ink-soft); font-weight:700;
+    display:inline-flex; align-items:center; gap:6px;
+    box-shadow: var(--shadow-soft);
+    transition:.2s;
+    text-transform:uppercase; letter-spacing:1px;
+  }
+  .pill:hover{ transform:translateY(-2px) rotate(-2deg);}
+  .pill .emoji{ font-size:14px;}
+  .pill:nth-child(1){ background:#fff0f5;}
+  .pill:nth-child(2){ background:#f0fff4;}
+  .pill:nth-child(3){ background:#fff8e8;}
+
+  /* Cards with rainbow border on hover */
+  .card{
+    background:var(--cream);
+    border:2.5px solid var(--line);
+    border-radius:28px;
+    padding:26px;
+    margin-bottom:20px;
+    box-shadow: var(--shadow-deluxe);
+    transition:.3s;
+    position:relative;
+  }
+  .card::before{
+    content:""; position:absolute; inset:-3px;
+    border-radius:30px;
+    background: var(--rainbow);
+    background-size:200% 200%;
+    z-index:-1; opacity:0;
+    transition:.3s;
+    animation: gradShift 4s ease-in-out infinite;
+  }
+  .card:hover::before{ opacity:.5; }
+  .card-head{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:18px;
+  }
+  .card-head h2{
+    margin:0; font-family:'Fredoka',sans-serif;
+    font-size:18px; font-weight:600; letter-spacing:.3px;
+    color:var(--ink);
+    display:inline-flex; align-items:center; gap:10px;
+  }
+  .card-head h2 .em{
+    font-size:24px;
+    animation: wiggle 2.5s ease-in-out infinite;
+    display:inline-block;
+  }
+  @keyframes wiggle{
+    0%,100%{ transform:rotate(-8deg);}
+    50%    { transform:rotate(8deg);}
+  }
+  .card-head .sub{
+    font-size:12px; color:var(--ink-faint); font-weight:600;
+  }
+
+  /* Drop zone — DELUXE */
+  .dropzone{
+    border:3px dashed var(--pink);
+    border-radius:24px;
+    padding:50px 22px;
+    text-align:center;
+    cursor:pointer;
+    transition:.3s;
+    position:relative;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(255,213,165,.4), transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(196,176,255,.4), transparent 40%),
+      var(--bg-2);
+    overflow:hidden;
+  }
+  .dropzone::before{
+    content:""; position:absolute; inset:0;
+    background:
+      radial-gradient(circle, rgba(255,255,255,.4) 1px, transparent 1px),
+      radial-gradient(circle, rgba(255,154,176,.3) 1px, transparent 1px);
+    background-size: 20px 20px, 30px 30px;
+    background-position: 0 0, 10px 10px;
+    opacity:.5; pointer-events:none;
+  }
+  .dropzone > *{ position:relative; z-index:1;}
+  .dropzone:hover, .dropzone.dragover{
+    background:
+      radial-gradient(circle at 20% 30%, rgba(255,213,165,.6), transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(196,176,255,.6), transparent 40%),
+      #fff0f5;
+    border-color:var(--pink-deep);
+    transform:translateY(-4px) scale(1.01);
+    border-style:solid;
+    box-shadow: 0 12px 0 rgba(255,154,176,.2), 0 24px 40px -12px rgba(255,122,156,.4);
+  }
+  .dropzone .face{
+    font-size:64px; margin-bottom:14px; display:block;
+    transition:.3s;
+    filter: drop-shadow(0 8px 12px rgba(255,154,176,.4));
+  }
+  .dropzone:hover .face, .dropzone.dragover .face{
+    transform:scale(1.2) rotate(-12deg);
+  }
+  .dropzone .label{
+    font-size:28px; font-weight:700; color:var(--ink);
+    font-family:'Pacifico',cursive; letter-spacing:.3px;
+  }
+  .dropzone .formats{
+    margin-top:14px; font-size:11px; color:var(--ink-soft);
+    font-weight:700; letter-spacing:1.5px;
+  }
+  .dropzone .formats span{
+    background:#fff; padding:4px 12px; border-radius:30px;
+    border:2px solid var(--line); margin:0 3px;
+    display:inline-block;
+    box-shadow: 0 3px 0 rgba(255,154,176,.15);
+    transition:.2s;
+  }
+  .dropzone .formats span:hover{
+    transform:translateY(-2px) rotate(-3deg);
+    border-color:var(--pink-2);
+  }
+
+  /* Settings */
+  .grid{
+    display:grid; gap:16px;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .field label{
+    font-size:11px; font-weight:700;
+    color:var(--ink-soft); margin-bottom:8px;
+    letter-spacing:.5px;
+    display:flex; align-items:center; gap:6px;
+    text-transform:uppercase;
+  }
+  .field select, .field input{
+    width:100%;
+    background:#fff;
+    border:2.5px solid var(--line);
+    border-radius:14px;
+    padding:12px 14px;
+    color:var(--ink);
+    font-family:'Quicksand',sans-serif;
+    font-size:14px; font-weight:600;
+    transition:.2s;
+    appearance:none;
+    -webkit-appearance:none;
+    box-shadow: 0 3px 0 rgba(255,154,176,.1);
+  }
+  .field select{
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23ff7a9c' stroke-width='2' stroke-linecap='round'><path d='M1 1.5l5 5 5-5'/></svg>");
+    background-repeat:no-repeat;
+    background-position:right 14px center;
+    background-size:10px;
+    padding-right:34px;
+    cursor:pointer;
+  }
+  .field select:hover, .field input:hover{
+    border-color:var(--pink); transform:translateY(-1px);
+  }
+  .field select:focus, .field input:focus{
+    outline:none; border-color:var(--pink-deep);
+    box-shadow:0 0 0 4px rgba(255,154,176,.25), 0 3px 0 rgba(255,154,176,.1);
+  }
+
+  /* Pages — DELUXE */
+  .pages-empty{
+    text-align:center; padding:40px 12px;
+    color:var(--ink-faint);
+    font-family:'Caveat',cursive; font-size:28px; font-weight:500;
+  }
+  .pages-empty .face{
+    font-size:54px; display:block; margin-bottom:8px;
+    animation: bob 4s ease-in-out infinite;
+    filter: drop-shadow(0 6px 8px rgba(255,154,176,.3));
+  }
+  .pages-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap:16px;
+  }
+  .page-tile{
+    position:relative;
+    aspect-ratio: 3/4;
+    background:#fff center/cover no-repeat;
+    border:3px solid var(--line);
+    border-radius:20px;
+    overflow:hidden;
+    cursor:grab;
+    transition:.3s cubic-bezier(.2,1.4,.4,1);
+    animation: pop .5s cubic-bezier(.2,1.6,.4,1);
+    box-shadow: var(--shadow);
+  }
+  @keyframes pop{
+    from{ opacity:0; transform:scale(.6) rotate(-10deg);}
+    to  { opacity:1; transform:scale(1) rotate(0);}
+  }
+  .page-tile:hover{
+    border-color:var(--pink-deep);
+    transform:translateY(-6px) rotate(-2deg) scale(1.03);
+    box-shadow: 0 14px 0 rgba(255,154,176,.22), 0 24px 40px -10px rgba(255,122,156,.4);
+  }
+  .page-tile.dragging{ opacity:.4; cursor:grabbing;}
+  .page-tile.drag-over{
+    border-style:dashed;
+    border-color:var(--pink-bright);
+    transform:scale(.94);
+  }
+  .page-tile .num{
+    position:absolute; top:8px; left:8px;
+    background:var(--pink-deep);
+    background-image: var(--rainbow-2); background-size:200% 200%;
+    animation: gradShift 5s ease-in-out infinite;
+    color:#fff;
+    font-weight:700; font-size:12px;
+    padding:4px 10px; border-radius:30px;
+    box-shadow: 0 4px 0 rgba(255,122,156,.35);
+    border:2px solid #fff;
+  }
+  .page-tile .rm{
+    position:absolute; top:8px; right:8px;
+    width:30px; height:30px; border-radius:50%;
+    background:#fff;
+    border:2.5px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color:var(--ink-soft); font-size:14px; font-weight:700;
+    opacity:0; transition:.2s;
+    line-height:1;
+    box-shadow: 0 3px 0 rgba(255,154,176,.2);
+  }
+  .page-tile:hover .rm{ opacity:1;}
+  .page-tile .rm:hover{
+    background:var(--pink-bright); color:#fff; border-color:var(--pink-bright);
+    transform:scale(1.15) rotate(90deg);
+  }
+  .page-tile .name{
+    position:absolute; left:0; right:0; bottom:0;
+    background:linear-gradient(transparent, rgba(255,255,255,.95));
+    color:var(--ink); padding:22px 10px 10px;
+    font-size:11px; font-weight:700;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+
+  /* Generate — DELUXE */
+  .generate-row{
+    display:flex; gap:14px; align-items:stretch;
+  }
+  .filename-wrap{ flex:1; position:relative;}
+  .filename-wrap input{
+    width:100%; height:100%;
+    background:#fff;
+    border:2.5px solid var(--line);
+    border-radius:18px; padding:16px 16px 16px 48px;
+    color:var(--ink);
+    font-family:'Quicksand',sans-serif;
+    font-size:15px; font-weight:600;
+    box-shadow: 0 4px 0 rgba(255,154,176,.12);
+  }
+  .filename-wrap input:focus{
+    outline:none; border-color:var(--pink-deep);
+    box-shadow:0 0 0 4px rgba(255,154,176,.25), 0 4px 0 rgba(255,154,176,.12);
+  }
+  .filename-wrap .ic{
+    position:absolute; left:16px; top:50%; transform:translateY(-50%);
+    font-size:20px;
+  }
+
+  .btn-generate{
+    background: var(--rainbow-2);
+    background-size:200% 200%;
+    animation: gradShift 4s ease-in-out infinite;
+    border:none; color:#fff;
+    font-family:'Fredoka',sans-serif;
+    font-size:16px; font-weight:700;
+    padding:16px 36px; border-radius:18px;
+    cursor:pointer; transition:.2s;
+    display:inline-flex; align-items:center; gap:10px;
+    box-shadow:
+      0 8px 0 #d65676,
+      0 18px 30px -8px rgba(255,122,156,.7),
+      inset 0 2px 0 rgba(255,255,255,.4);
+    letter-spacing:.4px;
+    position:relative; overflow:hidden;
+    text-shadow: 0 1px 2px rgba(0,0,0,.15);
+  }
+  .btn-generate::before{
+    content:""; position:absolute; top:0; left:-100%;
+    width:50%; height:100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent);
+    transition: .8s;
+  }
+  .btn-generate:hover:not(:disabled){
+    transform:translateY(-3px);
+    box-shadow:
+      0 11px 0 #d65676,
+      0 24px 40px -8px rgba(255,122,156,.9),
+      inset 0 2px 0 rgba(255,255,255,.4);
+  }
+  .btn-generate:hover:not(:disabled)::before{ left:200%;}
+  .btn-generate:active:not(:disabled){
+    transform:translateY(2px);
+    box-shadow:
+      0 3px 0 #d65676,
+      0 8px 16px -6px rgba(255,122,156,.6);
+  }
+  .btn-generate:disabled{
+    background:#f0e0e6; color:#c8a8b3; animation:none;
+    box-shadow: 0 5px 0 #e0c8d0;
+    cursor:not-allowed;
+  }
+
+  .btn-clear{
+    background:#fff;
+    border:2.5px solid var(--line);
+    color:var(--ink-soft);
+    font-family:'Fredoka',sans-serif;
+    font-size:12px; font-weight:600;
+    letter-spacing:.5px;
+    padding:8px 16px; border-radius:30px; cursor:pointer;
+    transition:.2s;
+    display:inline-flex; align-items:center; gap:6px;
+    box-shadow: 0 3px 0 rgba(255,154,176,.12);
+  }
+  .btn-clear:hover{
+    color:var(--pink-bright); border-color:var(--pink);
+    background:#fff5f8;
+    transform:translateY(-1px) rotate(-2deg);
+  }
+
+  /* Footer */
+  footer{
+    text-align:center; margin-top:30px;
+    font-family:'Caveat',cursive;
+    font-size:20px; color:var(--ink-soft); font-weight:500;
+  }
+  footer .heart{
+    color:var(--pink-bright);
+    display:inline-block;
+    animation: beat 1.4s ease-in-out infinite;
+    font-size:24px;
+  }
+  @keyframes beat{
+    0%,100%{ transform:scale(1);}
+    25%,75%{ transform:scale(1.3);}
+  }
+  footer .lock{ font-size:14px;}
+
+  /* Toast — DELUXE */
+  .toast{
+    position:fixed; bottom:30px; left:50%;
+    transform:translateX(-50%) translateY(100px);
+    background:#fff;
+    border:3px solid var(--line);
+    padding:14px 26px; border-radius:30px;
+    font-family:'Fredoka',sans-serif;
+    font-size:14px; font-weight:600;
+    color:var(--ink); z-index:9999;
+    box-shadow: 0 10px 0 rgba(255,154,176,.18), 0 22px 40px -10px rgba(255,122,156,.5);
+    transition:.5s cubic-bezier(.2,1.6,.4,1);
+    opacity:0; pointer-events:none;
+    display:flex; align-items:center; gap:10px;
+  }
+  .toast.show{ transform:translateX(-50%) translateY(0); opacity:1;}
+  .toast.error{ border-color:#ff9bb3;}
+  .toast .ic{ font-size:22px;}
+
+  /* Progress overlay — DELUXE */
+  .progress{
+    position:fixed; inset:0;
+    background:
+      radial-gradient(circle at 30% 30%, rgba(255,182,213,.6), transparent 40%),
+      radial-gradient(circle at 70% 70%, rgba(196,176,255,.6), transparent 40%),
+      rgba(255,247,243,.92);
+    backdrop-filter:blur(12px);
+    display:none; align-items:center; justify-content:center;
+    z-index:10000; flex-direction:column; gap:22px;
+  }
+  .progress.show{ display:flex;}
+  .bunny-loader{
+    font-size:80px;
+    animation: hop .8s ease-in-out infinite;
+    filter: drop-shadow(0 10px 20px rgba(255,154,176,.4));
+  }
+  @keyframes hop{
+    0%,100%{ transform:translateY(0) rotate(-5deg);}
+    50%    { transform:translateY(-22px) rotate(5deg);}
+  }
+  .progress .text{
+    font-family:'Pacifico',cursive; font-size:32px; font-weight:400;
+    background: var(--rainbow-2); background-size:200% 200%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation: gradShift 4s ease-in-out infinite;
+    text-align:center;
+  }
+  .progress .text small{
+    display:block; font-family:'Quicksand',sans-serif;
+    font-size:13px; font-weight:600;
+    color:var(--ink-soft); letter-spacing:1.5px; margin-top:8px;
+    -webkit-text-fill-color: var(--ink-soft);
+    text-transform:uppercase;
+  }
+
+  @media (max-width: 700px){
+    .wrap{ padding:30px 14px 60px;}
+    h1{ font-size:54px;}
+    .grid{ grid-template-columns: repeat(2, 1fr);}
+    .generate-row{ flex-direction:column;}
+    .icon-blob{ width:80px; height:80px; font-size:38px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+
+<div class="star-layer" id="starLayer"></div>
+
+<div class="floaty f1">🌸</div>
+<div class="floaty f2">☁️</div>
+<div class="floaty f3">✨</div>
+<div class="floaty f4">🍡</div>
+<div class="floaty f5">🌷</div>
+<div class="floaty f6">🦋</div>
+<div class="floaty f7">🍓</div>
+<div class="floaty f8">⭐</div>
+
+<div class="wrap">
+
+  <header>
+    <div class="crown-line">👑 ✿ 🎀 ✿ 👑</div>
+    <div class="icon-wrap">
+      <span class="sparkle s1">✨</span>
+      <span class="sparkle s2">⭐</span>
+      <span class="sparkle s3">💖</span>
+      <span class="sparkle s4">🌟</span>
+      <div class="icon-blob">📸</div>
+    </div>
+    <h1>Image <span class="arrow">→</span> PDF</h1>
+    <div class="tagline">turn your pretty pictures into magic <span class="heart">♥</span></div>
+    <div class="sub">deluxe edition · sparkly · soft · so very cute</div>
+    <div class="pills">
+      <span class="pill"><span class="emoji">🔒</span>private</span>
+      <span class="pill"><span class="emoji">🌱</span>local only</span>
+      <span class="pill"><span class="emoji">💸</span>free forever</span>
+    </div>
+  </header>
+
+  <!-- Drop zone -->
+  <section class="card">
+    <div class="dropzone" id="dropzone">
+      <span class="face">🧺</span>
+      <div class="label">drop your photos here ♡</div>
+      <div class="formats">
+        <span>JPG</span><span>PNG</span><span>WebP</span><span>GIF</span>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" multiple hidden>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section class="card">
+    <div class="card-head">
+      <h2><span class="em">🎀</span>Settings</h2>
+      <div class="sub">customize your PDF ♡</div>
+    </div>
+    <div class="grid">
+      <div class="field">
+        <label>📄 page size</label>
+        <select id="pageSize">
+          <option value="a4">A4</option>
+          <option value="letter">Letter</option>
+          <option value="legal">Legal</option>
+          <option value="a3">A3</option>
+          <option value="a5">A5</option>
+          <option value="fit">Fit to image</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>🔄 orientation</label>
+        <select id="orientation">
+          <option value="auto">Auto</option>
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>📏 margin (mm)</label>
+        <input type="number" id="margin" value="10" min="0" max="50" step="1">
+      </div>
+      <div class="field">
+        <label>✨ quality</label>
+        <select id="quality">
+          <option value="0.6">Smol · 60%</option>
+          <option value="0.85" selected>Standard · 85%</option>
+          <option value="0.95">High · 95%</option>
+          <option value="1">Best · 100%</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pages -->
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2><span class="em">📚</span>Pages</h2>
+        <div class="sub">drag to reorder · hover the ✕ to remove</div>
+      </div>
+      <button class="btn-clear" id="clearBtn">🗑 Clear</button>
+    </div>
+    <div id="pagesContainer">
+      <div class="pages-empty" id="pagesEmpty">
+        <span class="face">🐰</span>
+        no photos yet ~ add some cuties!
+      </div>
+    </div>
+  </section>
+
+  <!-- Generate -->
+  <section class="card">
+    <div class="generate-row">
+      <div class="filename-wrap">
+        <span class="ic">📁</span>
+        <input type="text" id="filename" value="my-photos.pdf">
+      </div>
+      <button class="btn-generate" id="generateBtn" disabled>
+        ✨ Make my PDF ✨
+      </button>
+    </div>
+  </section>
+
+  <footer>
+    made with <span class="heart">♥</span> just for you<br>
+    <span class="lock">🔒 runs entirely in your browser ✿</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast"><span class="ic">🌸</span><span id="toastMsg">Done</span></div>
+
+<div class="progress" id="progress">
+  <div class="bunny-loader">🐰</div>
+  <div class="text">
+    making magic happen…
+    <small id="progressText">just a sec</small>
+  </div>
+</div>
+
+<script>
+const { jsPDF } = window.jspdf;
+
+/* ---------- Stars layer ---------- */
+(function makeStars(){
+  const layer = document.getElementById('starLayer');
+  const symbols = ['✦','✧','⋆','✩','·','✿'];
+  for (let i = 0; i < 28; i++){
+    const s = document.createElement('span');
+    s.className = 'star';
+    s.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+    s.style.left  = Math.random()*100 + '%';
+    s.style.top   = Math.random()*100 + '%';
+    s.style.fontSize = (10 + Math.random()*16) + 'px';
+    s.style.color = ['#ff9bb3','#ffc97a','#c4b0ff','#7ee0a8','#ffd866'][Math.floor(Math.random()*5)];
+    s.style.setProperty('--d', (2 + Math.random()*3) + 's');
+    s.style.setProperty('--delay', (Math.random()*4) + 's');
+    layer.appendChild(s);
+  }
+})();
+
+/* ---------- Confetti on success ---------- */
+function burstConfetti(){
+  const colors = ['#ff7a9c','#ffc97a','#7ee0a8','#9d80ff','#60a5fa','#ffd866','#ff5286'];
+  for (let i = 0; i < 80; i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random()*100 + '%';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.setProperty('--d', (2 + Math.random()*2.5) + 's');
+    c.style.transform = `rotate(${Math.random()*360}deg)`;
+    if (Math.random() > .5) c.style.borderRadius = '50%';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+
+/* ---------- State ---------- */
+const pages = [];
+let nextId = 1;
+let dragSrc = null;
+
+/* ---------- DOM ---------- */
+const dropzone   = document.getElementById('dropzone');
+const fileInput  = document.getElementById('fileInput');
+const pagesContainer = document.getElementById('pagesContainer');
+const pagesEmpty = document.getElementById('pagesEmpty');
+const generateBtn = document.getElementById('generateBtn');
+const clearBtn   = document.getElementById('clearBtn');
+const filenameInput = document.getElementById('filename');
+const toast      = document.getElementById('toast');
+const toastMsg   = document.getElementById('toastMsg');
+const progress   = document.getElementById('progress');
+const progressText = document.getElementById('progressText');
+
+/* ---------- Upload ---------- */
+dropzone.addEventListener('click', () => fileInput.click());
+['dragenter','dragover'].forEach(ev =>
+  dropzone.addEventListener(ev, (e)=>{ e.preventDefault(); dropzone.classList.add('dragover');})
+);
+['dragleave','drop'].forEach(ev =>
+  dropzone.addEventListener(ev, ()=> dropzone.classList.remove('dragover'))
+);
+dropzone.addEventListener('drop', (e)=>{ e.preventDefault(); handleFiles(e.dataTransfer.files);});
+fileInput.addEventListener('change', (e)=>{
+  handleFiles(e.target.files);
+  fileInput.value = '';
+});
+
+function handleFiles(files){
+  const list = [...files].filter(f => f.type.startsWith('image/'));
+  if (!list.length){ showToast('no valid images 🥺', true); return; }
+  list.forEach((f,i) => setTimeout(() => loadFile(f), i*60));
+}
+
+function loadFile(file){
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      pages.push({
+        id: nextId++,
+        name: file.name,
+        dataUrl: ev.target.result,
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+        type: file.type
+      });
+      render();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ---------- Render ---------- */
+function render(){
+  pagesContainer.innerHTML = '';
+  if (!pages.length){
+    pagesContainer.appendChild(pagesEmpty);
+    generateBtn.disabled = true;
+    return;
+  }
+  generateBtn.disabled = false;
+  const grid = document.createElement('div');
+  grid.className = 'pages-grid';
+  pages.forEach((p, idx) => {
+    const tile = document.createElement('div');
+    tile.className = 'page-tile';
+    tile.draggable = true;
+    tile.dataset.id = p.id;
+    tile.style.backgroundImage = `url('${p.dataUrl}')`;
+    tile.innerHTML = `
+      <span class="num">${idx + 1}</span>
+      <button class="rm" data-id="${p.id}" title="Remove">✕</button>
+      <div class="name">${escapeHtml(p.name)}</div>
+    `;
+    tile.addEventListener('dragstart', (e) => {
+      dragSrc = p.id;
+      tile.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    tile.addEventListener('dragend', () => {
+      tile.classList.remove('dragging');
+      grid.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+    });
+    tile.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (dragSrc !== p.id) tile.classList.add('drag-over');
+    });
+    tile.addEventListener('dragleave', () => tile.classList.remove('drag-over'));
+    tile.addEventListener('drop', (e) => {
+      e.preventDefault();
+      tile.classList.remove('drag-over');
+      reorder(dragSrc, p.id);
+    });
+    grid.appendChild(tile);
+  });
+  pagesContainer.appendChild(grid);
+
+  grid.querySelectorAll('.rm').forEach(btn => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      removePage(+btn.dataset.id);
+    };
+  });
+}
+
+function reorder(srcId, destId){
+  if (srcId === destId) return;
+  const srcIdx = pages.findIndex(p => p.id === srcId);
+  const destIdx = pages.findIndex(p => p.id === destId);
+  if (srcIdx < 0 || destIdx < 0) return;
+  const [moved] = pages.splice(srcIdx, 1);
+  pages.splice(destIdx, 0, moved);
+  render();
+}
+
+function removePage(id){
+  const idx = pages.findIndex(p => p.id === id);
+  if (idx < 0) return;
+  pages.splice(idx, 1);
+  render();
+}
+
+clearBtn.onclick = () => {
+  if (!pages.length) return;
+  if (!confirm('remove all photos? 🥺')) return;
+  pages.length = 0;
+  render();
+  showToast('all clean ✨');
+};
+
+/* ---------- Generate PDF ---------- */
+generateBtn.onclick = async () => {
+  if (!pages.length) return;
+  progress.classList.add('show');
+  progressText.textContent = 'just a sec';
+  await new Promise(r => setTimeout(r, 50));
+
+  try {
+    const pageSize = document.getElementById('pageSize').value;
+    const orientation = document.getElementById('orientation').value;
+    const margin = parseFloat(document.getElementById('margin').value) || 0;
+    const quality = parseFloat(document.getElementById('quality').value);
+
+    let pdf = null;
+
+    for (let i = 0; i < pages.length; i++){
+      const p = pages[i];
+      progressText.textContent = `page ${i+1} of ${pages.length}`;
+      await new Promise(r => setTimeout(r, 0));
+
+      let pageOrient = orientation;
+      if (orientation === 'auto'){
+        pageOrient = (p.width > p.height) ? 'landscape' : 'portrait';
+      }
+
+      let pdfFormat;
+      if (pageSize === 'fit'){
+        const mmW = p.width / 96 * 25.4;
+        const mmH = p.height / 96 * 25.4;
+        pdfFormat = pageOrient === 'landscape'
+          ? [Math.max(mmW,mmH), Math.min(mmW,mmH)]
+          : [Math.min(mmW,mmH), Math.max(mmW,mmH)];
+      } else {
+        pdfFormat = pageSize;
+      }
+
+      if (!pdf){
+        pdf = new jsPDF({ orientation: pageOrient, unit:'mm', format: pdfFormat, compress:true });
+      } else {
+        pdf.addPage(pdfFormat, pageOrient);
+      }
+
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const availW = pageW - margin*2;
+      const availH = pageH - margin*2;
+
+      const compressed = await compressImage(p.dataUrl, quality);
+      const ratio = Math.min(availW / p.width, availH / p.height);
+      const imgW = p.width * ratio;
+      const imgH = p.height * ratio;
+      const x = (pageW - imgW) / 2;
+      const y = (pageH - imgH) / 2;
+
+      pdf.addImage(compressed.dataUrl, compressed.format, x, y, imgW, imgH, undefined, 'FAST');
+    }
+
+    const fname = (filenameInput.value || 'images.pdf').replace(/\.pdf$/i,'') + '.pdf';
+    pdf.save(fname);
+    burstConfetti();
+    showToast(`saved ${fname} ♡`);
+  } catch (err) {
+    console.error(err);
+    showToast('something went wrong 🥺', true);
+  } finally {
+    progress.classList.remove('show');
+  }
+};
+
+async function compressImage(dataUrl, quality){
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      const isPng = dataUrl.startsWith('data:image/png');
+      if (quality >= 1 && isPng){
+        resolve({ dataUrl: canvas.toDataURL('image/png'), format:'PNG' });
+      } else {
+        resolve({ dataUrl: canvas.toDataURL('image/jpeg', quality), format:'JPEG' });
+      }
+    };
+    img.src = dataUrl;
+  });
+}
+
+/* ---------- Helpers ---------- */
+function showToast(msg, isError=false){
+  toastMsg.textContent = msg;
+  toast.classList.toggle('error', isError);
+  toast.querySelector('.ic').textContent = isError ? '🥺' : '🌸';
+  toast.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=> toast.classList.remove('show'), 2400);
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+}
+
+render();
+</script>
+</body>
+</html>
